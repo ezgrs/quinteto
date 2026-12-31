@@ -1,0 +1,220 @@
+openapi: 3.1.0
+info:
+  title: Quinteto
+  version: 1.0.0
+servers:
+  - url: /api/v1
+paths:
+  /challenges/today:
+    get:
+      operationId: getToday
+      summary: Consulta o desafio de hoje no fuso de São Paulo
+      responses:
+        '200': { $ref: '#/components/responses/Round' }
+        '404': { $ref: '#/components/responses/Error' }
+  /challenges/{date}:
+    get:
+      operationId: getChallenge
+      summary: Consulta um desafio já publicado
+      parameters:
+        - name: date
+          in: path
+          required: true
+          schema: { type: string, format: date }
+      responses:
+        '200': { $ref: '#/components/responses/Round' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /practice/rounds:
+    post:
+      operationId: selectPracticeRound
+      summary: Sorteia uma rodada que evita os temas e as pistas recentes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                recentThemeIds:
+                  type: array
+                  maxItems: 2
+                  items: { type: string }
+                recentClueIds:
+                  type: array
+                  maxItems: 10
+                  items: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/Round' }
+        '400': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
+  /guesses:
+    post:
+      operationId: submitGuess
+      summary: Confere o palpite e devolve a grafia original somente no acerto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [mode, clueId, guess]
+              properties:
+                mode: { $ref: '#/components/schemas/Mode' }
+                date: { type: string, format: date }
+                clueId: { type: string }
+                guess: { type: string }
+                hintCount:
+                  type: integer
+                  minimum: 0
+                  maximum: 9
+                  default: 0
+                  description: Quantidade de letras já reveladas, menor que o comprimento da palavra.
+              if: { properties: { mode: { const: daily } } }
+              then: { required: [date] }
+              else: { not: { required: [date] } }
+      responses:
+        '200':
+          description: Resultado do palpite
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GuessResult' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+  /hints:
+    post:
+      operationId: revealHint
+      summary: Retorna as letras acumuladas até a etapa pedida
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [mode, clueId, step]
+              properties:
+                mode: { $ref: '#/components/schemas/Mode' }
+                date: { type: string, format: date }
+                clueId: { type: string }
+                step:
+                  type: integer
+                  minimum: 1
+                  maximum: 10
+                  description: Etapa solicitada, até o comprimento da palavra. Repetir uma etapa devolve o mesmo resultado.
+              if: { properties: { mode: { const: daily } } }
+              then: { required: [date] }
+              else: { not: { required: [date] } }
+      responses:
+        '200':
+          description: Letras reveladas, valor da palavra e eventual resposta completa
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [step, letters, points]
+                properties:
+                  step: { type: integer }
+                  letters:
+                    type: array
+                    items:
+                      type: object
+                      required: [position, letter]
+                      properties:
+                        position: { type: integer, minimum: 0 }
+                        letter: { type: string, minLength: 1 }
+                  points: { type: integer, minimum: 0 }
+                  revealed:
+                    type: object
+                    description: Presente apenas na última etapa, quando a pista vale zero.
+                    required: [answer, explanation]
+                    properties:
+                      answer: { type: string }
+                      explanation: { type: string }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+components:
+  responses:
+    Round:
+      description: Tabuleiro público
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Round' }
+    Error:
+      description: Erro da aplicação
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error:
+                type: object
+                required: [code, message]
+                properties:
+                  code: { type: string }
+                  message: { type: string }
+  schemas:
+    Mode:
+      type: string
+      enum: [daily, practice]
+    Round:
+      type: object
+      required: [id, mode, theme, clues, letterBank, pointsPerClue, hintPenalty, minHintPoints]
+      properties:
+        id: { type: string }
+        mode: { $ref: '#/components/schemas/Mode' }
+        date: { type: string, format: date }
+        theme:
+          type: object
+          required: [id, title]
+          properties:
+            id: { type: string }
+            title: { type: string }
+        clues:
+          type: array
+          minItems: 5
+          maxItems: 5
+          items:
+            type: object
+            required: [id, prompt, relation, term, context, exampleWithBlank, length]
+            properties:
+              id: { type: string }
+              prompt: { type: string }
+              relation: { type: string, enum: [synonym, antonym] }
+              term: { type: string }
+              context: { type: string }
+              exampleWithBlank:
+                type: string
+                description: Frase de uso com a resposta substituída por uma única lacuna representada por três sublinhados.
+              length: { type: integer, minimum: 3, maximum: 10 }
+        letterBank:
+          type: object
+          description: Quantidade inicial de cada letra-base nas cinco respostas, sem indicar a pista de origem.
+          propertyNames: { pattern: '^[A-Z]$' }
+          additionalProperties: { type: integer, minimum: 1 }
+        pointsPerClue: { type: integer }
+        hintPenalty: { type: integer }
+        minHintPoints: { type: integer }
+    GuessResult:
+      oneOf:
+        - type: object
+          required: [correct, points]
+          properties:
+            correct: { const: false }
+            points: { const: 0 }
+        - type: object
+          required: [correct, points, answer, explanation]
+          properties:
+            correct: { const: true }
+            points: { type: integer }
+            answer: { type: string }
+            explanation: { type: string }
