@@ -5,3 +5,5 @@
 /web/test-results/
 *.exe
 .env
+/server/.env.*
+!/server/.env.example

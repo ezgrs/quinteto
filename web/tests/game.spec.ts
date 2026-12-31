@@ -6,7 +6,7 @@ import { normalizeLetters } from '../src/letterBank'
 type CatalogClue = Pick<Clue, 'id' | 'relation' | 'term' | 'context'> & { answer: string }
 
 const dailyPath = '/desafio/2026-12-30'
-const catalog = JSON.parse(readFileSync(new URL('../../content/catalog.json', import.meta.url), 'utf-8')) as {
+const catalog = JSON.parse(readFileSync(new URL('../../testdata/catalog-fixture.json', import.meta.url), 'utf-8')) as {
   daily: { date: string; theme: Round['theme']; clues: CatalogClue[] }[]
   practice: { theme: Round['theme']; clues: CatalogClue[] }[]
 }
@@ -457,7 +457,7 @@ test('does not offer a free-text fallback when an old server lacks a letter bank
 })
 
 test('a ten-letter clue stays in one row on desktop and stacks the boxes on mobile', async ({ page }) => {
-  const group = catalog.practice.find(({ theme }) => theme.id === 'sons')!
+  const group = catalog.practice.find(({ theme }) => theme.id === 'test-sons')!
   const longClue = group.clues.find(({ term }) => term === 'harmonioso')!
   const chosen = [...group.clues.slice(0, 4), longClue]
   const letterBank: Round['letterBank'] = {}

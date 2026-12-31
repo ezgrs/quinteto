@@ -10,12 +10,12 @@ func TestMaskExample(t *testing.T) {
 	cases := []struct {
 		name, explanation, answer, want string
 	}{
-		{"punctuation and case", "«ÚMIDO», disse ela.", "úmido", "«___», disse ela."},
-		{"combining accent", "O chão estava u\u0301mido.", "úmido", "O chão estava ___."},
-		{"whole word", "A garoa passou e vieram garoas.", "garoa", "A ___ passou e vieram garoas."},
-		{"missing answer", "As garoas passaram.", "garoa", ""},
-		{"repeated answer", "A garoa de ontem era uma garoa leve.", "garoa", ""},
-		{"already blanked", "A garoa caiu sobre ___.", "garoa", ""},
+		{"punctuation and case", "«ÚMIZA», disse ela.", "úmiza", "«___», disse ela."},
+		{"combining accent", "A palavra era u\u0301miza.", "úmiza", "A palavra era ___."},
+		{"whole word", "A gatra apareceu entre as gatras.", "gatra", "A ___ apareceu entre as gatras."},
+		{"missing answer", "As gatras apareceram.", "gatra", ""},
+		{"repeated answer", "Uma gatra apareceu ao lado de outra gatra.", "gatra", ""},
+		{"already blanked", "A gatra apareceu sobre ___.", "gatra", ""},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -37,8 +37,8 @@ func TestCompileThemeRejectsAnAnswerInAnotherExample(t *testing.T) {
 	group := themedEntries{
 		Theme: gameplay.Theme{ID: "tempo", Title: "Tempo"},
 		Clues: []entry{
-			{ID: "chuva", Relation: gameplay.Synonym, Term: "chuvisco", Context: "Houve um chuvisco.", Answer: "garoa", Explanation: "Houve uma garoa."},
-			{ID: "seco", Relation: gameplay.Antonym, Term: "seco", Context: "O piso estava seco.", Answer: "úmido", Explanation: "O piso estava úmido pela garoa."},
+			{ID: "chuva", Relation: gameplay.Synonym, Term: "chuvisco", Context: "Houve um chuvisco.", Answer: "gatra", Explanation: "Houve uma gatra."},
+			{ID: "seco", Relation: gameplay.Antonym, Term: "seco", Context: "O piso estava seco.", Answer: "úmiza", Explanation: "O piso estava úmiza pela gatra."},
 		},
 	}
 	if _, err := compileTheme(group, map[string]bool{}, map[string]string{}, map[string]string{}); err == nil {

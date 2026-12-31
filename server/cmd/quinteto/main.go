@@ -18,12 +18,20 @@ import (
 
 func main() {
 	address := flag.String("addr", "127.0.0.1:8080", "endereço HTTP")
-	catalogPath := flag.String("catalog", "../content/catalog.json", "arquivo privado do catálogo")
 	web := flag.String("web", "../web/dist", "diretório do frontend compilado")
 	flag.Parse()
 
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	catalog, err := adapters.LoadCatalog(*catalogPath)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	databaseURL, err := adapters.DatabaseURL()
+	if err != nil {
+		logger.Error("database.config_failed", "error", err)
+		os.Exit(1)
+	}
+	startup, cancelStartup := context.WithTimeout(ctx, 15*time.Second)
+	catalog, err := adapters.LoadPostgresCatalog(startup, databaseURL)
+	cancelStartup()
 	if err != nil {
 		logger.Error("catalog.load_failed", "error", err)
 		os.Exit(1)
@@ -40,8 +48,6 @@ func main() {
 		WriteTimeout: 10 * time.Second, IdleTimeout: 60 * time.Second,
 	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 	go monitorCalendar(ctx, game, logger)
 	exited := make(chan error, 1)
 	go func() {

@@ -5,6 +5,22 @@ on: [push, pull_request]
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: quinteto
+          POSTGRES_PASSWORD: quinteto_ci
+          POSTGRES_DB: quinteto
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U quinteto -d quinteto"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://quinteto:quinteto_ci@127.0.0.1:5432/quinteto?sslmode=disable
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -16,9 +32,13 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: web/package-lock.json
+      - run: docker exec ${{ job.services.postgres.id }} createdb -U quinteto quinteto_test
       - run: go -C server test ./...
+        env:
+          QUINTETO_TEST_DATABASE_URL: postgresql://quinteto:quinteto_ci@127.0.0.1:5432/quinteto_test?sslmode=disable
       - run: go -C server vet ./...
-      - run: go -C server run ./cmd/editorial -release
+      - run: go -C server run ./cmd/editorial -catalog ../testdata/catalog-fixture.json
+      - run: go -C server run ./cmd/catalog-import -catalog ../testdata/catalog-fixture.json
       - run: npm ci
         working-directory: web
       - run: npm run build

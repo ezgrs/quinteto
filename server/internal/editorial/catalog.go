@@ -56,19 +56,42 @@ type Catalog struct {
 }
 
 func Load(reader io.Reader) (*Catalog, error) {
+	file, err := decode(reader)
+	if err != nil {
+		return nil, err
+	}
+	return compile(file)
+}
+
+// Normalize validates an editorial document and returns a stable copy for import.
+func Normalize(reader io.Reader) ([]byte, error) {
+	file, err := decode(reader)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := compile(file); err != nil {
+		return nil, err
+	}
+	slices.SortFunc(file.Daily, func(a, b scheduledEntries) int {
+		return strings.Compare(a.Date, b.Date)
+	})
+	return json.Marshal(file)
+}
+
+func decode(reader io.Reader) (catalogFile, error) {
 	decoder := json.NewDecoder(reader)
 	decoder.DisallowUnknownFields()
 	var file catalogFile
 	if err := decoder.Decode(&file); err != nil {
-		return nil, fmt.Errorf("ler catálogo: %w", err)
+		return catalogFile{}, fmt.Errorf("ler catálogo: %w", err)
 	}
 	if err := decoder.Decode(new(any)); !errors.Is(err, io.EOF) {
-		return nil, errors.New("catálogo deve conter um único documento JSON")
+		return catalogFile{}, errors.New("catálogo deve conter um único documento JSON")
 	}
 	if file.Version != 2 {
-		return nil, fmt.Errorf("versão de catálogo não reconhecida: %d", file.Version)
+		return catalogFile{}, fmt.Errorf("versão de catálogo não reconhecida: %d", file.Version)
 	}
-	return compile(file)
+	return file, nil
 }
 
 var validID = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)

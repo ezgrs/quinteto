@@ -1,0 +1,70 @@
+{
+  "version": 2,
+  "daily": [
+    {
+      "date": "2026-12-30",
+      "theme": {"id":"test-diario-um","title":"Diário de teste um"},
+      "clues": [
+        {"id":"test-diario-um-1","relation":"synonym","term":"bruma","context":"A referência de teste é bruma.","answer":"gatra","explanation":"A resposta fictícia é gatra."},
+        {"id":"test-diario-um-2","relation":"antonym","term":"seco","context":"A referência de teste é seco.","answer":"úmiza","explanation":"A resposta fictícia é úmiza."},
+        {"id":"test-diario-um-3","relation":"synonym","term":"jovem","context":"A referência de teste é jovem.","answer":"ripo","explanation":"A resposta fictícia é ripo."},
+        {"id":"test-diario-um-4","relation":"antonym","term":"moldura","context":"A referência de teste é moldura.","answer":"ruratel","explanation":"A resposta fictícia é ruratel."},
+        {"id":"test-diario-um-5","relation":"antonym","term":"curto","context":"A referência de teste é curto.","answer":"laçento","explanation":"A resposta fictícia é laçento."}
+      ]
+    },
+    {
+      "date": "2026-12-31",
+      "theme": {"id":"test-diario-dois","title":"Diário de teste dois"},
+      "clues": [
+        {"id":"test-diario-dois-1","relation":"synonym","term":"vazio","context":"A referência de teste é vazio.","answer":"balopa","explanation":"A resposta fictícia é balopa."},
+        {"id":"test-diario-dois-2","relation":"antonym","term":"abrir","context":"A referência de teste é abrir.","answer":"zulipar","explanation":"A resposta fictícia é zulipar."},
+        {"id":"test-diario-dois-3","relation":"synonym","term":"visita","context":"A referência de teste é visita.","answer":"fumiré","explanation":"A resposta fictícia é fumiré."},
+        {"id":"test-diario-dois-4","relation":"antonym","term":"duplo","context":"A referência de teste é duplo.","answer":"talumi","explanation":"A resposta fictícia é talumi."},
+        {"id":"test-diario-dois-5","relation":"antonym","term":"longo","context":"A referência de teste é longo.","answer":"nolipe","explanation":"A resposta fictícia é nolipe."}
+      ]
+    },
+    {
+      "date": "2027-01-01",
+      "theme": {"id":"test-diario-tres","title":"Diário de teste três"},
+      "clues": [
+        {"id":"test-diario-tres-1","relation":"synonym","term":"registro","context":"A referência de teste é registro.","answer":"colufo","explanation":"A resposta fictícia é colufo."},
+        {"id":"test-diario-tres-2","relation":"antonym","term":"central","context":"A referência de teste é central.","answer":"muçaro","explanation":"A resposta fictícia é muçaro."},
+        {"id":"test-diario-tres-3","relation":"synonym","term":"carregado","context":"A referência de teste é carregado.","answer":"esgolapo","explanation":"A resposta fictícia é esgolapo."},
+        {"id":"test-diario-tres-4","relation":"antonym","term":"móvel","context":"A referência de teste é móvel.","answer":"trepilu","explanation":"A resposta fictícia é trepilu."},
+        {"id":"test-diario-tres-5","relation":"antonym","term":"amplo","context":"A referência de teste é amplo.","answer":"jamure","explanation":"A resposta fictícia é jamure."}
+      ]
+    }
+  ],
+  "practice": [
+    {
+      "theme": {"id":"test-treino-um","title":"Treino de teste um"},
+      "clues": [
+        {"id":"test-treino-um-1","relation":"synonym","term":"mural","context":"A referência de teste é mural.","answer":"balupa","explanation":"A resposta fictícia é balupa.","alternates":["bapula"],"sources":[{"name":"Fonte fictícia","url":"https://example.com/quinteto/teste","license":"Teste","version":"1"}]},
+        {"id":"test-treino-um-2","relation":"antonym","term":"papel","context":"A referência de teste é papel.","answer":"cazume","explanation":"A resposta fictícia é cazume."},
+        {"id":"test-treino-um-3","relation":"synonym","term":"rótulo","context":"A referência de teste é rótulo.","answer":"dulapi","explanation":"A resposta fictícia é dulapi."},
+        {"id":"test-treino-um-4","relation":"antonym","term":"áspero","context":"A referência de teste é áspero.","answer":"filore","explanation":"A resposta fictícia é filore."},
+        {"id":"test-treino-um-5","relation":"antonym","term":"claro","context":"A referência de teste é claro.","answer":"jopeca","explanation":"A resposta fictícia é jopeca."}
+      ]
+    },
+    {
+      "theme": {"id":"test-treino-dois","title":"Treino de teste dois"},
+      "clues": [
+        {"id":"test-treino-dois-1","relation":"synonym","term":"rumo","context":"A referência de teste é rumo.","answer":"zamuni","explanation":"A resposta fictícia é zamuni."},
+        {"id":"test-treino-dois-2","relation":"antonym","term":"chegada","context":"A referência de teste é chegada.","answer":"felupo","explanation":"A resposta fictícia é felupo."},
+        {"id":"test-treino-dois-3","relation":"synonym","term":"medida","context":"A referência de teste é medida.","answer":"nomira","explanation":"A resposta fictícia é nomira."},
+        {"id":"test-treino-dois-4","relation":"antonym","term":"liso","context":"A referência de teste é liso.","answer":"radula","explanation":"A resposta fictícia é radula."},
+        {"id":"test-treino-dois-5","relation":"antonym","term":"sólido","context":"A referência de teste é sólido.","answer":"turipe","explanation":"A resposta fictícia é turipe."}
+      ]
+    },
+    {
+      "theme": {"id":"test-sons","title":"Treino de teste com sons"},
+      "clues": [
+        {"id":"test-sons-1","relation":"synonym","term":"batida","context":"A referência de teste é batida.","answer":"danopi","explanation":"A resposta fictícia é danopi."},
+        {"id":"test-sons-2","relation":"antonym","term":"grito","context":"A referência de teste é grito.","answer":"lesuro","explanation":"A resposta fictícia é lesuro."},
+        {"id":"test-sons-3","relation":"synonym","term":"ruído","context":"A referência de teste é ruído.","answer":"marufe","explanation":"A resposta fictícia é marufe."},
+        {"id":"test-sons-4","relation":"antonym","term":"rápido","context":"A referência de teste é rápido.","answer":"novali","explanation":"A resposta fictícia é novali."},
+        {"id":"test-sons-5","relation":"antonym","term":"harmonioso","context":"A referência de teste é harmonioso.","answer":"desritmado","explanation":"A resposta fictícia é desritmado."}
+      ]
+    }
+  ]
+}

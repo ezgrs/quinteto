@@ -21,11 +21,8 @@ import (
 
 func fixture(t *testing.T, now func() time.Time, web string) http.Handler {
 	t.Helper()
-	catalog, err := LoadCatalog("../../../content/catalog.json")
+	catalog, err := LoadCatalog("../../../testdata/catalog-fixture.json")
 	if err != nil {
-		t.Fatal(err)
-	}
-	if err := catalog.ValidateRelease(); err != nil {
 		t.Fatal(err)
 	}
 	zone, err := time.LoadLocation("America/Sao_Paulo")
@@ -68,7 +65,7 @@ func launchDay() time.Time {
 	return time.Date(2026, 12, 30, 15, 0, 0, 0, time.UTC)
 }
 
-func TestDailyReleaseAndPublicView(t *testing.T) {
+func TestDailyPublicationAndPublicView(t *testing.T) {
 	now := time.Date(2026, 12, 31, 2, 59, 0, 0, time.UTC)
 	handler := fixture(t, func() time.Time { return now }, "")
 	current := hit(t, handler, "GET", "/api/v1/challenges/today", nil)
@@ -76,19 +73,19 @@ func TestDailyReleaseAndPublicView(t *testing.T) {
 	if board.Date != "2026-12-30" || len(board.Clues) != gameplay.CluesPerRound {
 		t.Fatalf("unexpected daily board: %+v", board)
 	}
-	wantBank := map[string]int{"A": 7, "C": 1, "D": 2, "E": 1, "F": 1, "G": 1, "H": 1, "I": 3,
-		"M": 2, "N": 1, "O": 3, "R": 4, "U": 2, "V": 1, "Z": 1}
+	wantBank := map[string]int{"A": 5, "C": 1, "E": 2, "G": 1, "I": 2, "L": 2, "M": 1,
+		"N": 1, "O": 2, "P": 1, "R": 4, "T": 3, "U": 2, "Z": 1}
 	if !maps.Equal(board.LetterBank, wantBank) {
 		t.Fatalf("unexpected daily letter bank: %+v", board.LetterBank)
 	}
 	first := board.Clues[0]
-	if first.ID != "d-2026-12-30-1" || first.Relation != gameplay.Synonym || first.Term != "chuvisco" ||
-		first.Context == "" || first.Prompt != "Sinônimo de chuvisco. "+first.Context ||
-		first.ExampleWithBlank != "Uma ___ cobriu a cidade no fim da tarde." {
+	if first.ID != "test-diario-um-1" || first.Relation != gameplay.Synonym || first.Term != "bruma" ||
+		first.Context == "" || first.Prompt != "Sinônimo de bruma. "+first.Context ||
+		first.ExampleWithBlank != "A resposta fictícia é ___." {
 		t.Fatalf("unexpected public clue: %+v", first)
 	}
 	assertMixedRelations(t, board)
-	for _, secret := range []string{`"answer"`, `"explanation"`, "garoa", "úmido", "frio"} {
+	for _, secret := range []string{`"answer"`, `"explanation"`, "gatra", "úmiza", "ripo"} {
 		if strings.Contains(current.Body.String(), secret) {
 			t.Errorf("public view exposed %s", secret)
 		}
@@ -98,8 +95,8 @@ func TestDailyReleaseAndPublicView(t *testing.T) {
 		t.Fatalf("future challenge returned %d", future.Code)
 	}
 	futureGuess := gameplay.GuessRequest{
-		ClueRequest: gameplay.ClueRequest{Mode: gameplay.Daily, Date: "2026-12-31", ClueID: "d-2026-12-31-2"},
-		Guess:       "fermento",
+		ClueRequest: gameplay.ClueRequest{Mode: gameplay.Daily, Date: "2026-12-31", ClueID: "test-diario-dois-2"},
+		Guess:       "zulipar",
 	}
 	if response := hit(t, handler, "POST", "/api/v1/guesses", futureGuess); response.Code != http.StatusNotFound {
 		t.Fatalf("future guess returned %d", response.Code)
@@ -116,24 +113,24 @@ func TestDailyReleaseAndPublicView(t *testing.T) {
 
 func TestGuessAndHint(t *testing.T) {
 	handler := fixture(t, launchDay, "")
-	clue := gameplay.ClueRequest{Mode: gameplay.Daily, Date: "2026-12-30", ClueID: "d-2026-12-30-2-v2"}
+	clue := gameplay.ClueRequest{Mode: gameplay.Daily, Date: "2026-12-30", ClueID: "test-diario-um-2"}
 	for range 2 {
 		hint := result[gameplay.HintResult](t, hit(t, handler, "POST", "/api/v1/hints", gameplay.HintRequest{ClueRequest: clue, Step: 1}))
 		if hint.Points != 80 || !slices.Equal(hint.Letters, []gameplay.HintLetter{{Position: 0, Letter: "ú"}}) {
 			t.Fatalf("unexpected letter: %+v", hint)
 		}
 	}
-	for _, guess := range []string{"UMIDO", "úmido", "  u\u0301mido  "} {
+	for _, guess := range []string{"UMIZA", "úmiza", "  u\u0301miza  "} {
 		result := result[gameplay.GuessResult](t, hit(t, handler, "POST", "/api/v1/guesses",
 			gameplay.GuessRequest{ClueRequest: clue, Guess: guess, HintCount: 2}))
-		if !result.Correct || result.Points != 60 || result.Answer != "úmido" || result.Explanation == "" {
+		if !result.Correct || result.Points != 60 || result.Answer != "úmiza" || result.Explanation == "" {
 			t.Fatalf("unexpected result for %q: %+v", guess, result)
 		}
 	}
 	other := clue
-	other.ClueID = "d-2026-12-30-1"
+	other.ClueID = "test-diario-um-1"
 	plain := result[gameplay.GuessResult](t, hit(t, handler, "POST", "/api/v1/guesses",
-		gameplay.GuessRequest{ClueRequest: other, Guess: "garoa"}))
+		gameplay.GuessRequest{ClueRequest: other, Guess: "gatra"}))
 	if plain.Points != 100 {
 		t.Errorf("the hint altered another clue's score: %+v", plain)
 	}
@@ -142,8 +139,8 @@ func TestGuessAndHint(t *testing.T) {
 		t.Fatalf("wrong guess exposed extra data: %d %s", wrong.Code, wrong.Body.String())
 	}
 	replaced := gameplay.GuessRequest{
-		ClueRequest: gameplay.ClueRequest{Mode: gameplay.Daily, Date: "2026-12-30", ClueID: "d-2026-12-30-2"},
-		Guess:       "nuvem",
+		ClueRequest: gameplay.ClueRequest{Mode: gameplay.Daily, Date: "2026-12-30", ClueID: "test-diario-um-2-antiga"},
+		Guess:       "úmiza",
 	}
 	if response := hit(t, handler, "POST", "/api/v1/guesses", replaced); response.Code != http.StatusNotFound {
 		t.Fatalf("replaced clue returned %d", response.Code)
@@ -156,20 +153,20 @@ func TestGuessAndHint(t *testing.T) {
 
 func TestSynonymUsesBankCompatibleAnswer(t *testing.T) {
 	handler := fixture(t, func() time.Time {
-		return time.Date(2027, 1, 25, 15, 0, 0, 0, time.UTC)
+		return time.Date(2027, 1, 1, 15, 0, 0, 0, time.UTC)
 	}, "")
-	clue := gameplay.ClueRequest{Mode: gameplay.Daily, Date: "2027-01-25", ClueID: "d-2027-01-25-3-v2"}
+	clue := gameplay.ClueRequest{Mode: gameplay.Daily, Date: "2027-01-01", ClueID: "test-diario-tres-3"}
 	guess := result[gameplay.GuessResult](t, hit(t, handler, "POST", "/api/v1/guesses",
-		gameplay.GuessRequest{ClueRequest: clue, Guess: "esgotado", HintCount: 7}))
-	if !guess.Correct || guess.Points != 10 || guess.Answer != "esgotado" {
+		gameplay.GuessRequest{ClueRequest: clue, Guess: "esgolapo", HintCount: 7}))
+	if !guess.Correct || guess.Points != 10 || guess.Answer != "esgolapo" {
 		t.Fatalf("unexpected score or canonical spelling: %+v", guess)
 	}
 	if response := hit(t, handler, "POST", "/api/v1/guesses",
-		gameplay.GuessRequest{ClueRequest: clue, Guess: "esgotado", HintCount: 8}); response.Code != http.StatusBadRequest {
+		gameplay.GuessRequest{ClueRequest: clue, Guess: "esgolapo", HintCount: 8}); response.Code != http.StatusBadRequest {
 		t.Fatalf("guess after full reveal returned %d", response.Code)
 	}
 	alternate := result[gameplay.GuessResult](t, hit(t, handler, "POST", "/api/v1/guesses",
-		gameplay.GuessRequest{ClueRequest: clue, Guess: "estafado"}))
+		gameplay.GuessRequest{ClueRequest: clue, Guess: "estermao"}))
 	if alternate.Correct {
 		t.Fatal("accepted an alternate that cannot be formed with the answer's letters")
 	}
@@ -177,8 +174,8 @@ func TestSynonymUsesBankCompatibleAnswer(t *testing.T) {
 
 func TestProgressiveHintsAreRepeatableAndRevealAtZeroPoints(t *testing.T) {
 	handler := fixture(t, launchDay, "")
-	clue := gameplay.ClueRequest{Mode: gameplay.Daily, Date: "2026-12-30", ClueID: "d-2026-12-30-1"}
-	const answer = "garoa"
+	clue := gameplay.ClueRequest{Mode: gameplay.Daily, Date: "2026-12-30", ClueID: "test-diario-um-1"}
+	const answer = "gatra"
 	var previous []gameplay.HintLetter
 	for index, points := range []int{80, 60, 40, 20, 0} {
 		step := index + 1
