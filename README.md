@@ -44,9 +44,21 @@ Defina `QUINTETO_E2E_CHANNEL` para selecionar outro canal de navegador no Playwr
 
 ## Publicação
 
+Gere as imagens separadamente a partir da raiz do projeto. O catálogo é incluído na imagem do server.
+
 ```sh
-docker build -t quinteto .
-docker run --rm -p 8080:8080 quinteto
+docker build -f server/Dockerfile -t quinteto-server .
+docker build -t quinteto-web ./web
 ```
+
+Na mesma máquina, crie a rede Docker uma vez. Os contêineres são iniciados em comandos separados e apenas o web publica a porta `8080`.
+
+```sh
+docker network create quinteto
+docker run -d --rm --name quinteto-server --network quinteto quinteto-server
+docker run -d --rm --name quinteto-web --network quinteto -p 8080:8080 quinteto-web
+```
+
+O Caddy entrega o React e encaminha `/api/*` e `/healthz` a `http://quinteto-server:8080` por padrão. Se os serviços estiverem em máquinas diferentes, defina `QUINTETO_API_ORIGIN` no contêiner web com a origem HTTP ou HTTPS da API acessível pelo Caddy, por exemplo `-e QUINTETO_API_ORIGIN=https://api.exemplo.com`. Publique o web no endereço já usado pelos jogadores para que partidas salvas no navegador continuem disponíveis.
 
 Use HTTPS no ingress do ambiente público. A rota `/healthz` informa a cobertura diária restante. Os logs JSON incluem rota, status e duração das chamadas da API. O evento `catalog.low_coverage` indica menos de sete dias consecutivos de calendário. Antes do lançamento, valide o nome público e observe uma sessão de beta em dispositivos móveis.
