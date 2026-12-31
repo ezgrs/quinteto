@@ -15,6 +15,8 @@ go -C server run ./cmd/quinteto
 
 Acesse [a aplicação local](http://127.0.0.1:8080). Para desenvolver com recarga automática, mantenha o Go rodando e execute `npm --prefix web run dev`. O Vite usa a mesma API por proxy. Defina `QUINTETO_API_ORIGIN` se a API estiver em outro endereço.
 
+Para servir o jogo sob um prefixo, defina `QUINTETO_BASE=/quinteto/` no ambiente do Vite ou em `web/.env`. O padrão é `/`. Em Docker, passe `--build-arg QUINTETO_BASE=/quinteto/` ao build do web e configure o proxy externo para retirar `/quinteto` ao encaminhar as requisições ao contêiner web.
+
 O catálogo inicial cobre 30 de dezembro de 2026 a 28 de janeiro de 2027 e tem 12 temas de treino. Cada dia abre à meia-noite de São Paulo. Os links por data permitem retornar a um desafio publicado. O treino segue disponível mesmo quando o calendário diário terminar.
 
 ## Arquitetura

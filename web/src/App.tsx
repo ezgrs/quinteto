@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, ApiError, isRound, type Mode, type Round } from './api'
 import { Game } from './Game'
+import { appPath } from './paths'
 import { readPracticeMemory, rememberPractice, type PracticeMemory } from './storage'
 
-const practicePath = '/treino'
-const dailyPath = '/'
+const practicePath = appPath('treino')
+const dailyPath = appPath()
+const datedPath = appPath('desafio/')
 
 function getPage(path: string): { mode: Mode; date?: string } {
   if (path === practicePath) return { mode: 'practice' }
-  if (path.startsWith('/desafio/')) return { mode: 'daily', date: path.slice('/desafio/'.length) }
+  if (path.startsWith(datedPath)) return { mode: 'daily', date: path.slice(datedPath.length) }
   return { mode: 'daily' }
 }
 

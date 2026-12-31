@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { api, type Clue, type HintLetter, type Round, type SolvedClue } from './api'
 import { normalizeLetters, reconcileBank } from './letterBank'
+import { appPath } from './paths'
 import { emptyClue, progressKey, readClue, writeClue, type ClueProgress } from './storage'
 
 interface Props {
@@ -318,7 +319,7 @@ export function Game({ round, onNext, loadingNext, nextError }: Props) {
 
   async function share() {
     if (!round.date) return
-    const url = new URL('/desafio/' + round.date, window.location.origin).href
+    const url = new URL(appPath('desafio/' + round.date), window.location.origin).href
     const text = [
       `Quinteto · ${round.date.split('-').reverse().join('/')}`,
       `${score}/${maxScore} pontos · ${solvedCount}/${round.clues.length} palavras · ${hintsUsed} ${hintsUsed === 1 ? 'dica' : 'dicas'}${revealedSummary}`,

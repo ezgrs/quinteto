@@ -3,6 +3,7 @@ WORKDIR /build/web
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . ./
+ARG QUINTETO_BASE
 RUN npm run build
 
 FROM caddy:2-alpine

@@ -1,3 +1,5 @@
+import { appPath } from './paths'
+
 export type Mode = 'daily' | 'practice'
 
 export const CLUES_PER_ROUND = 5
@@ -88,7 +90,7 @@ interface RequestOptions {
 }
 
 async function request<T>(path: string, { body, signal }: RequestOptions = {}): Promise<T> {
-  const response = await fetch('/api/v1' + path, {
+  const response = await fetch(appPath('api/v1' + path), {
     method: body ? 'POST' : 'GET',
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
